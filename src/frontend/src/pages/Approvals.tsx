@@ -24,12 +24,12 @@ export function Approvals() {
     fetchApprovals()
   }, [])
 
-  const handleAction = async (id: string, action: 'approve' | 'reject') => {
+  const handleAction = async (id: number, action: 'approve' | 'reject') => {
     try {
       if (action === 'approve') {
-        await apiApprovals.approve(id, undefined, adminToken)
+        await apiApprovals.approve(id, adminToken)
       } else {
-        await apiApprovals.reject(id, undefined, adminToken)
+        await apiApprovals.reject(id, adminToken)
       }
       await fetchApprovals()
     } catch (err: any) {
@@ -74,12 +74,12 @@ export function Approvals() {
               <div className="flex justify-between items-start">
                 <div>
                   <h3 className="text-lg font-medium text-gray-200">
-                    {approval.action} - {approval.entityType} ({approval.entityId})
+                    {approval.action_type} (#{approval.id})
                   </h3>
                   <div className="text-sm text-gray-400 mt-1">
-                    Requested by <span className="text-gray-300 font-medium">{approval.requestedBy}</span> on {new Date(approval.requestedAt).toLocaleString()}
+                    Requested by <span className="text-gray-300 font-medium">{approval.requested_by}</span> on {new Date(approval.requested_at).toLocaleString()}
                   </div>
-                  {approval.details && (
+                  {approval.payload && (
                     <div className="mt-3 text-sm bg-gray-900 p-3 rounded border border-gray-700 overflow-auto">
                       <pre className="text-gray-300 whitespace-pre-wrap font-mono text-xs">
                         {JSON.stringify(approval.details, null, 2)}
