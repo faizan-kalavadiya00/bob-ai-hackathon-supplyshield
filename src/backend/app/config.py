@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
+    # ── Admin actions ──────────────────────────────────────────────────────────
+    # Required in production to approve or reject requests. Never expose this in a VITE_* variable.
+    admin_api_token: str = Field(default="", repr=False)
+
     # ── IBM watsonx.ai (optional) ─────────────────────────────────────────────
     watsonx_api_key: str = ""
     watsonx_project_id: str = ""
