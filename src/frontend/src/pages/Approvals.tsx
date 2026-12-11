@@ -82,7 +82,7 @@ export function Approvals() {
                   {approval.payload && (
                     <div className="mt-3 text-sm bg-gray-900 p-3 rounded border border-gray-700 overflow-auto">
                       <pre className="text-gray-300 whitespace-pre-wrap font-mono text-xs">
-                        {JSON.stringify(approval.details, null, 2)}
+                        {JSON.stringify(approval.payload, null, 2)}
                       </pre>
                     </div>
                   )}
