@@ -25,6 +25,7 @@ export const apiApprovals = {
   reject: (id: string, reason: string | undefined, token: string) => 
     request<ApprovalRequest>(`/api/approvals/${id}/reject`, {
       method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: JSON.stringify({ reason })
     }),
 }
