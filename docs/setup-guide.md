@@ -1,79 +1,84 @@
-# Setup Guide
+# Setup and deployment guide
 
-> **This file is read by the automated evaluation pipeline. Be precise and complete.**
+## Local prerequisites
 
-## Prerequisites
+- Python 3.11+
+- Node.js 18+
+- Docker Desktop (for local PostgreSQL)
 
-Before you begin, ensure you have the following installed:
+## Run locally
 
-- [ ] [e.g., Python 3.11+]
-- [ ] [e.g., Node.js 18+]
-- [ ] [e.g., Docker Desktop]
-- [ ] [e.g., An IBM Cloud account with watsonx.ai access]
+From the repository root:
 
-## Environment Variables
+```powershell
+cd src
+docker compose up -d
 
-Copy `.env.example` to `.env` and fill in the values:
-
-```bash
-cp .env.example .env
+cd backend
+Copy-Item ..\.env.example .env
+# For the supplied Compose database, use:
+# DATABASE_URL=postgresql+psycopg_async://supplyshield:supplyshield@localhost:5432/supplyshield
+# DATABASE_SYNC_URL=postgresql+psycopg://supplyshield:supplyshield@localhost:5432/supplyshield
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt -r requirements-dev.txt
+alembic upgrade head
+python scripts\seed.py --reset
+uvicorn app.main:app --reload --port 8000
 ```
 
-| Variable | Description | Required |
-|---|---|---|
-| `WATSONX_API_KEY` | Your IBM watsonx.ai API key | Yes |
-| `WATSONX_PROJECT_ID` | Your watsonx.ai project ID | Yes |
-| `DATABASE_URL` | PostgreSQL connection string | Yes |
-| `SLACK_WEBHOOK_URL` | Slack webhook for alerts | No |
+In a second terminal:
 
-## Installation
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/[your-org]/[your-repo].git
-cd [your-repo]
-
-# 2. Install backend dependencies
-[your command — e.g.: pip install -r requirements.txt]
-
-# 3. Install frontend dependencies (if applicable)
-[your command — e.g.: cd frontend && npm install]
-
-# 4. Set up the database (if applicable)
-[your command — e.g.: python manage.py migrate]
+```powershell
+cd src\frontend
+npm install
+npm run dev
 ```
 
-## Running the Application
+Open `http://localhost:5173`. The API docs are at `http://localhost:8000/docs`.
 
-```bash
-# Start the backend
-[your command — e.g.: uvicorn app.main:app --reload]
+The local Compose database uses the `supplyshield` user and password. Update both database URLs in `src/backend/.env` if you use different credentials. watsonx.ai is optional for the deterministic demo.
 
-# Start the frontend (in a separate terminal, if applicable)
-[your command — e.g.: cd frontend && npm run dev]
-```
+## Free hosted demo
 
-The application will be available at: `http://localhost:[PORT]`
+The repository is a monorepo, so create two Vercel projects connected to this GitHub repository:
 
-## Running Tests
+1. **API project** — set Root Directory to `src/backend`. Vercel detects the FastAPI application in `app/main.py`.
+2. **Frontend project** — set Root Directory to `src/frontend`. Vercel detects Vite and builds `dist`.
 
-```bash
-[your test command — e.g.: pytest tests/ -v]
-```
+Create a PostgreSQL database on Neon’s Free plan. Add these environment variables to the API project:
 
-## Quick Demo (Optional)
-
-If you have a demo script or sample data to showcase the project quickly:
-
-```bash
-[e.g.: python demo/seed_demo_data.py]
-[e.g.: open http://localhost:8000/demo]
-```
-
-## Troubleshooting
-
-| Issue | Solution |
+| Variable | Value |
 |---|---|
-| [e.g., `ModuleNotFoundError`] | [e.g., Run `pip install -r requirements.txt` again] |
-| [e.g., Database connection refused] | [e.g., Ensure PostgreSQL is running: `docker compose up db`] |
-| [e.g., watsonx.ai 401 error] | [e.g., Check `WATSONX_API_KEY` in your `.env` file] |
+| `APP_ENV` | `production` |
+| `DEBUG` | `false` |
+| `DATABASE_URL` | Neon connection string using `postgresql+psycopg_async://` |
+| `DATABASE_SYNC_URL` | Same Neon database using `postgresql+psycopg://` |
+| `CORS_ORIGINS` | The exact deployed frontend origin |
+| `ADMIN_API_TOKEN` | A long random secret; keep it server-side |
+
+Add `VITE_API_BASE_URL` to the frontend project, using the deployed API origin. Do not prefix the admin token with `VITE_`; Vite embeds those variables in public browser code.
+
+Run migrations and seed the Neon database once from a trusted local machine with the sync connection string:
+
+```powershell
+cd src\backend
+$env:DATABASE_SYNC_URL = "YOUR_NEON_SYNC_CONNECTION_STRING"
+alembic upgrade head
+python scripts\seed.py --reset
+```
+
+After both projects deploy, set the frontend origin in the API project’s `CORS_ORIGINS` value and redeploy the API. Set `VITE_API_BASE_URL` to the API project URL and redeploy the frontend.
+
+In the deployed Approvals page, enter the server-side admin token to approve or reject items. The token is held in the page’s memory and is not saved in browser storage.
+
+## Free-tier limits
+
+Vercel Hobby is for personal, non-commercial use. Neon’s free database has usage and storage quotas. Free tiers can change, so check both providers’ current limits before relying on them for long-term data. This setup is intended for a hackathon demo with seeded data, not production operations.
+
+## Before sharing the demo
+
+- Replace the demo-video placeholder with a real recording before submitting the hackathon entry.
+- Replace the live-demo placeholder with the deployed frontend URL.
+- Confirm the API health page at `/health` and database readiness at `/health/db`.
+- Keep all database credentials and the admin token out of GitHub.
