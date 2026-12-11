@@ -6,13 +6,15 @@ export function Audit() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
 
   const fetchLogs = async (pageNum: number) => {
     setLoading(true)
     setError(null)
     try {
-      const data = await apiAudit.list({ page: pageNum, limit: 20 })
-      setLogs(data)
+      const data = await apiAudit.list({ page: pageNum, size: 20 })
+      setLogs(data.items)
+      setTotal(data.total)
     } catch (err: any) {
       setError(err.message)
     } finally {
@@ -42,7 +44,7 @@ export function Audit() {
           <span className="px-3 py-1 text-gray-400">Page {page}</span>
           <button 
             onClick={() => setPage(p => p + 1)}
-            disabled={loading || logs.length < 20}
+            disabled={loading || page * 20 >= total}
             className="px-3 py-1 bg-gray-800 text-gray-300 rounded border border-gray-700 disabled:opacity-50 hover:bg-gray-700 transition-colors"
           >
             Next
@@ -81,18 +83,18 @@ export function Audit() {
                     {log.action}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    {log.entityType} <span className="text-gray-500">#{log.entityId}</span>
+                    {log.entity_type} <span className="text-gray-500">#{log.entity_id}</span>
                   </td>
                   <td className="px-6 py-4">
-                    {log.changes ? (
+                    {log.before_state || log.after_state ? (
                       <div className="text-xs space-y-2">
-                        {log.changes.before && (
+                        {log.before_state && (
                           <div className="bg-red-900/20 border border-red-900/50 p-2 rounded">
                             <span className="text-red-400 font-bold block mb-1">- Before</span>
                             <pre className="font-mono text-gray-400 whitespace-pre-wrap">{JSON.stringify(log.changes.before, null, 2)}</pre>
                           </div>
                         )}
-                        {log.changes.after && (
+                        {log.after_state && (
                           <div className="bg-green-900/20 border border-green-900/50 p-2 rounded">
                             <span className="text-green-400 font-bold block mb-1">+ After</span>
                             <pre className="font-mono text-gray-400 whitespace-pre-wrap">{JSON.stringify(log.changes.after, null, 2)}</pre>
