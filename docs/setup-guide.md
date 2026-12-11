@@ -52,14 +52,14 @@ Create a PostgreSQL database on Neon’s Free plan. Add these environment variab
 |---|---|
 | `APP_ENV` | `production` |
 | `DEBUG` | `false` |
-| `DATABASE_URL` | Neon connection string using `postgresql+psycopg_async://` |
-| `DATABASE_SYNC_URL` | Same Neon database using `postgresql+psycopg://` |
+| `DATABASE_URL` | Neon pooled connection string using `postgresql+psycopg_async://` and `sslmode=require` |
+| `DATABASE_SYNC_URL` | Neon direct connection string using `postgresql+psycopg://` for migrations and seeding |
 | `CORS_ORIGINS` | The exact deployed frontend origin |
 | `ADMIN_API_TOKEN` | A long random secret; keep it server-side |
 
 Add `VITE_API_BASE_URL` to the frontend project, using the deployed API origin. Do not prefix the admin token with `VITE_`; Vite embeds those variables in public browser code.
 
-Run migrations and seed the Neon database once from a trusted local machine with the sync connection string:
+Use Neon’s pooled connection string for the runtime API and its direct connection string for migrations. Keep the provider’s `sslmode=require` parameter when changing the SQLAlchemy driver prefix. Run migrations and seed the database once from a trusted local machine with the direct sync connection string:
 
 ```powershell
 cd src\backend
