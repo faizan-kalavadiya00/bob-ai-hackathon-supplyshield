@@ -91,13 +91,13 @@ export function Audit() {
                         {log.before_state && (
                           <div className="bg-red-900/20 border border-red-900/50 p-2 rounded">
                             <span className="text-red-400 font-bold block mb-1">- Before</span>
-                            <pre className="font-mono text-gray-400 whitespace-pre-wrap">{JSON.stringify(log.changes.before, null, 2)}</pre>
+                            <pre className="font-mono text-gray-400 whitespace-pre-wrap">{JSON.stringify(log.before_state, null, 2)}</pre>
                           </div>
                         )}
                         {log.after_state && (
                           <div className="bg-green-900/20 border border-green-900/50 p-2 rounded">
                             <span className="text-green-400 font-bold block mb-1">+ After</span>
-                            <pre className="font-mono text-gray-400 whitespace-pre-wrap">{JSON.stringify(log.changes.after, null, 2)}</pre>
+                            <pre className="font-mono text-gray-400 whitespace-pre-wrap">{JSON.stringify(log.after_state, null, 2)}</pre>
                           </div>
                         )}
                       </div>
