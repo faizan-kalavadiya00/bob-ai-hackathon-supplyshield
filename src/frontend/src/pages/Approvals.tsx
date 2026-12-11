@@ -5,6 +5,7 @@ export function Approvals() {
   const [approvals, setApprovals] = useState<ApprovalRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [adminToken, setAdminToken] = useState('')
 
   const fetchApprovals = async () => {
     setLoading(true)
@@ -26,9 +27,9 @@ export function Approvals() {
   const handleAction = async (id: string, action: 'approve' | 'reject') => {
     try {
       if (action === 'approve') {
-        await apiApprovals.approve(id)
+        await apiApprovals.approve(id, undefined, adminToken)
       } else {
-        await apiApprovals.reject(id)
+        await apiApprovals.reject(id, undefined, adminToken)
       }
       await fetchApprovals()
     } catch (err: any) {
@@ -50,6 +51,17 @@ export function Approvals() {
           Refresh
         </button>
       </div>
+
+      <label className="block max-w-xl text-sm text-gray-400">
+        Admin API token (required on hosted deployments)
+        <input
+          type="password"
+          autoComplete="off"
+          value={adminToken}
+          onChange={event => setAdminToken(event.target.value)}
+          className="mt-2 w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-gray-100"
+        />
+      </label>
 
       {approvals.length === 0 ? (
         <div className="text-gray-500 py-8 text-center bg-gray-900 rounded-lg border border-gray-800">
