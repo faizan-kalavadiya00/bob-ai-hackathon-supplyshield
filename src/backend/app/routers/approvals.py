@@ -9,6 +9,7 @@ from app.database import get_db
 from app.models.approval import Approval, ApprovalStatus
 from app.models.audit import AuditLog
 from app.schemas.approval import ApprovalOut
+from app.security import require_admin_token
 
 router = APIRouter(prefix="/api/approvals", tags=["Approvals"])
 
@@ -36,7 +37,7 @@ async def get_approval(id: int, db: AsyncSession = Depends(get_db)):
     return approval
 
 @router.post("/{id}/approve", response_model=ApprovalOut)
-async def approve_approval(id: int, db: AsyncSession = Depends(get_db)):
+async def approve_approval(id: int, db: AsyncSession = Depends(get_db), admin_actor: str = Depends(require_admin_token)):
     def _work(session: Session):
         approval = session.get(Approval, id)
         if not approval:
@@ -47,11 +48,11 @@ async def approve_approval(id: int, db: AsyncSession = Depends(get_db)):
         approval.status = ApprovalStatus.APPROVED
         approval.resolved_at = datetime.now(timezone.utc)
         # Typically would come from auth context
-        approval.approved_by = "admin" 
+        approval.approved_by = admin_actor 
         
         # Write audit log
         audit = AuditLog(
-            actor="admin",
+            actor=admin_actor,
             action="approve",
             entity_type="Approval",
             entity_id=str(approval.id),
@@ -67,7 +68,7 @@ async def approve_approval(id: int, db: AsyncSession = Depends(get_db)):
     return await db.run_sync(_work)
 
 @router.post("/{id}/reject", response_model=ApprovalOut)
-async def reject_approval(id: int, db: AsyncSession = Depends(get_db)):
+async def reject_approval(id: int, db: AsyncSession = Depends(get_db), admin_actor: str = Depends(require_admin_token)):
     def _work(session: Session):
         approval = session.get(Approval, id)
         if not approval:

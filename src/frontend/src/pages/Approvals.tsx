@@ -5,6 +5,7 @@ export function Approvals() {
   const [approvals, setApprovals] = useState<ApprovalRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [adminToken, setAdminToken] = useState('')
 
   const fetchApprovals = async () => {
     setLoading(true)
@@ -23,12 +24,12 @@ export function Approvals() {
     fetchApprovals()
   }, [])
 
-  const handleAction = async (id: string, action: 'approve' | 'reject') => {
+  const handleAction = async (id: number, action: 'approve' | 'reject') => {
     try {
       if (action === 'approve') {
-        await apiApprovals.approve(id)
+        await apiApprovals.approve(id, adminToken)
       } else {
-        await apiApprovals.reject(id)
+        await apiApprovals.reject(id, adminToken)
       }
       await fetchApprovals()
     } catch (err: any) {
@@ -51,6 +52,17 @@ export function Approvals() {
         </button>
       </div>
 
+      <label className="block max-w-xl text-sm text-gray-400">
+        Admin API token (required on hosted deployments)
+        <input
+          type="password"
+          autoComplete="off"
+          value={adminToken}
+          onChange={event => setAdminToken(event.target.value)}
+          className="mt-2 w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-gray-100"
+        />
+      </label>
+
       {approvals.length === 0 ? (
         <div className="text-gray-500 py-8 text-center bg-gray-900 rounded-lg border border-gray-800">
           No pending approvals found.
@@ -62,15 +74,15 @@ export function Approvals() {
               <div className="flex justify-between items-start">
                 <div>
                   <h3 className="text-lg font-medium text-gray-200">
-                    {approval.action} - {approval.entityType} ({approval.entityId})
+                    {approval.action_type} (#{approval.id})
                   </h3>
                   <div className="text-sm text-gray-400 mt-1">
-                    Requested by <span className="text-gray-300 font-medium">{approval.requestedBy}</span> on {new Date(approval.requestedAt).toLocaleString()}
+                    Requested by <span className="text-gray-300 font-medium">{approval.requested_by}</span> on {new Date(approval.requested_at).toLocaleString()}
                   </div>
-                  {approval.details && (
+                  {approval.payload && (
                     <div className="mt-3 text-sm bg-gray-900 p-3 rounded border border-gray-700 overflow-auto">
                       <pre className="text-gray-300 whitespace-pre-wrap font-mono text-xs">
-                        {JSON.stringify(approval.details, null, 2)}
+                        {JSON.stringify(approval.payload, null, 2)}
                       </pre>
                     </div>
                   )}

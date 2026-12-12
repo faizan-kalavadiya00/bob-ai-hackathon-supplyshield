@@ -1,29 +1,27 @@
 import { request } from './shared'
 
 export interface ApprovalRequest {
-  id: string
-  entityType: string
-  entityId: string
-  action: string
-  details: Record<string, any>
+  id: number
+  action_type: string
+  payload: Record<string, unknown>
+  requested_by: string
+  approved_by?: string | null
   status: 'pending' | 'approved' | 'rejected'
-  requestedBy: string
-  requestedAt: string
-  resolvedBy?: string
-  resolvedAt?: string
-  reason?: string
+  requested_at: string
+  resolved_at?: string | null
+  notes?: string | null
 }
 
 export const apiApprovals = {
   list: () => request<ApprovalRequest[]>('/api/approvals'),
-  approve: (id: string, reason?: string) => 
+  approve: (id: number, token: string) =>
     request<ApprovalRequest>(`/api/approvals/${id}/approve`, {
       method: 'POST',
-      body: JSON.stringify({ reason })
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     }),
-  reject: (id: string, reason?: string) => 
+  reject: (id: number, token: string) =>
     request<ApprovalRequest>(`/api/approvals/${id}/reject`, {
       method: 'POST',
-      body: JSON.stringify({ reason })
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     }),
 }
